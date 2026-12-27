@@ -9,24 +9,24 @@ const DEFAULT_DATA = {
   leaders: [
     {
       id: "bit-thu",
-      role: "Bí thư Chi bộ Tổ dân phố 7",
+      role: "Bí thư Chi bộ TDP 7",
       name: "(Cập nhật họ và tên)",
       phone: "0900 000 001",
-      photo: ""
+      photo: "images/bi-thu.PNG"
     },
     {
       id: "ctmt",
       role: "Trưởng ban CTMT Tổ dân phố 7",
       name: "(Cập nhật họ và tên)",
       phone: "0900 000 002",
-      photo: ""
+      photo: "images/tbctmt.PNG"
     },
     {
       id: "to-truong",
       role: "Tổ trưởng Tổ dân phố 7",
       name: "(Cập nhật họ và tên)",
       phone: "0900 000 000",
-      photo: ""
+      photo: "to-truong.PNG"
     }
   ],
   photos: [
