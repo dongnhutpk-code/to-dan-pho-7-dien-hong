@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng thông tin Tổ dân phố 7 - Phường Diên Hồng, Tỉnh Gia Lai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Thanh tiện ích nhỏ trên cùng (cỡ chữ + nút Admin) -->
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div class="font-controls" role="group" aria-label="Điều chỉnh cỡ chữ">
+        <button type="button" id="font-dec" class="font-btn">A-</button>
+        <button type="button" id="font-reset" class="font-btn">A</button>
+        <button type="button" id="font-inc" class="font-btn">A+</button>
+      </div>
+      <div class="admin-bar-actions">
+        <span id="admin-status" class="admin-badge" hidden>Chế độ Quản trị (Admin)</span>
+        <button type="button" id="open-admin-btn" class="admin-btn">Quản trị (Admin)</button>
+        <button type="button" id="logout-admin-btn" class="admin-btn admin-btn-muted" hidden>Thoát</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner chính giống hình tham chiếu: nền xanh + hoa văn trống đồng trắng bên trái, ảnh hội trường bên phải -->
+  <header class="hero-banner">
+    <div class="banner-grid">
+      <div class="banner-left">
+        <svg class="drum-bg" viewBox="0 0 400 400" aria-hidden="true">
+          <circle cx="200" cy="200" r="185" fill="none" stroke="#ffffff" stroke-width="4" stroke-dasharray="10 8" />
+          <circle cx="200" cy="200" r="150" fill="none" stroke="#ffffff" stroke-width="2.5" />
+          <circle cx="200" cy="200" r="115" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 6" />
+          <circle cx="200" cy="200" r="72" fill="none" stroke="#ffffff" stroke-width="3" />
+          <polygon points="200,138 214,182 260,182 222,209 236,253 200,226 164,253 178,209 140,182 186,182" fill="none" stroke="#ffffff" stroke-width="3" />
+          <g stroke="#ffffff" stroke-width="2">
+            <line x1="200" y1="15" x2="200" y2="55" />
+            <line x1="200" y1="345" x2="200" y2="385" />
+            <line x1="15" y1="200" x2="55" y2="200" />
+            <line x1="345" y1="200" x2="385" y2="200" />
+            <line x1="69" y1="69" x2="98" y2="98" />
+            <line x1="302" y1="302" x2="331" y2="331" />
+            <line x1="331" y1="69" x2="302" y2="98" />
+            <line x1="98" y1="302" x2="69" y2="331" />
+          </g>
+        </svg>
+        <div class="banner-content">
+          <div id="unit-label" class="unit-label">UBND PHƯỜNG DIÊN HỒNG, TỈNH GIA LAI</div>
+          <h1 id="site-title" class="banner-title">CỔNG THÔNG TIN TỔ DÂN PHỐ 7</h1>
+        </div>
+      </div>
+
+      <div class="banner-right">
+        <img id="banner-photo" src="images/hoi-truong-tdp7.jpg" alt="Hội trường Tổ dân phố 7 - Phường Diên Hồng, Tỉnh Gia Lai" />
+      </div>
+    </div>
+
+    <!-- Thanh điều hướng xanh đậm chuẩn tham chiếu -->
+    <nav class="main-nav-wrap" aria-label="Điều hướng chính">
+      <div class="container nav-inner">
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="main-nav">
+          ☰ Menu
+        </button>
+        <div id="main-nav" class="main-nav">
+          <a href="#trang-chu" class="nav-link active" data-tab="trang-chu">TRANG CHỦ</a>
+          <a href="#co-cau" class="nav-link" data-tab="co-cau">CƠ CẤU</a>
+          <a href="#van-ban" class="nav-link" data-tab="van-ban">VĂN BẢN PHÁP QUY</a>
+          <a href="#hoat-dong" class="nav-link" data-tab="hoat-dong">HOẠT ĐỘNG</a>
+          <a href="#bieu-mau" class="nav-link" data-tab="bieu-mau">BIỂU MẪU</a>
+          <a href="#gop-y" class="nav-link" data-tab="gop-y">GÓP Ý</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Bố cục 2 cột chính giống hình tham chiếu -->
+  <main id="trang-chu" class="container layout-main">
+    <!-- Cột trái (~68%) -->
+    <div class="col-left">
+      <!-- Khu vực hiển thị một số hình ảnh hoạt động -->
+      <section id="hoat-dong" class="box-panel">
+        <div class="panel-header">
+          <h2>HÌNH ẢNH HOẠT ĐỘNG TỔ DÂN PHỐ 7</h2>
+          <button type="button" class="mini-btn admin-only" data-admin-jump="tab-photos" hidden>+ Đăng / Sửa ảnh</button>
+        </div>
+        <div id="activity-gallery" class="gallery-grid"></div>
+      </section>
+
+      <!-- Khu vực hiển thị thông tin / bản tin / văn bản / biểu mẫu / góp ý -->
+      <section id="thong-tin" class="box-panel">
+        <div class="panel-header">
+          <h2 id="panel-info-title">THÔNG BÁO &amp; THÔNG TIN TỔ DÂN PHỐ</h2>
+          <button type="button" class="mini-btn admin-only" data-admin-jump="tab-news" hidden>+ Đăng tin mới</button>
+        </div>
+
+        <div id="view-trang-chu" class="tab-view active">
+          <div class="filter-row">
+            <button type="button" class="filter-chip active" data-filter="all">Tất cả</button>
+            <button type="button" class="filter-chip" data-filter="hop">Lịch họp</button>
+            <button type="button" class="filter-chip" data-filter="phuong">Tin phường</button>
+            <button type="button" class="filter-chip" data-filter="an-sinh">An sinh</button>
+          </div>
+          <input type="search" id="news-search" class="search-input" placeholder="Tìm kiếm thông báo, lịch họp, mừng thọ..." />
+          <div id="news-list" class="news-list"></div>
+        </div>
+
+        <div id="view-co-cau" class="tab-view">
+          <div id="org-full-list" class="org-full-grid"></div>
+        </div>
+
+        <div id="view-van-ban" class="tab-view">
+          <div id="legal-docs-list" class="doc-list"></div>
+        </div>
+
+        <div id="view-hoat-dong" class="tab-view">
+          <div id="activity-detail-list" class="gallery-grid"></div>
+        </div>
+
+        <div id="view-bieu-mau" class="tab-view">
+          <div id="forms-list" class="doc-list"></div>
+        </div>
+
+        <div id="view-gop-y" class="tab-view">
+          <form id="feedback-form" class="feedback-form">
+            <label>
+              Họ và tên (có thể ghi ẩn danh)
+              <input type="text" id="fb-name" placeholder="VD: Gia đình bác Minh hoặc Ẩn danh" />
+            </label>
+            <label>
+              Chủ đề
+              <select id="fb-topic">
+                <option value="Đèn đường / Hạ tầng">Đèn đường / Hạ tầng</option>
+                <option value="Vệ sinh môi trường">Vệ sinh môi trường</option>
+                <option value="An ninh trật tự">An ninh trật tự</option>
+                <option value="Sinh hoạt tổ / Khuyến học">Sinh hoạt tổ / Khuyến học</option>
+              </select>
+            </label>
+            <label>
+              Nội dung góp ý / phản ánh
+              <textarea id="fb-content" rows="4" required placeholder="Nhập nội dung góp ý..."></textarea>
+            </label>
+            <div class="btn-row">
+              <button type="submit" class="btn-primary">Tạo tin nhắn gửi Zalo</button>
+              <button type="button" id="fb-copy" class="btn-secondary">Sao chép nội dung</button>
+            </div>
+            <p id="fb-status" class="status-text"></p>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- Cột phải (~32%): 3 khối cán bộ xếp dọc giống hình tham chiếu -->
+    <aside id="co-cau" class="col-right" aria-label="Cán bộ chủ chốt Tổ dân phố 7">
+      <div class="sidebar-top">
+        <h2>LÃNH ĐẠO TỔ DÂN PHỐ 7</h2>
+        <button type="button" class="mini-btn admin-only" data-admin-jump="tab-leaders" hidden>Sửa cán bộ</button>
+      </div>
+      <div id="leaders-stack" class="leaders-stack"></div>
+    </aside>
+  </main>
+
+  <!-- Footer xanh đậm chuẩn tham chiếu -->
+  <footer class="site-footer">
+    <div class="container footer-box">
+      <span id="footer-text">Tổ dân phố 7 - Phường Diên Hồng, Tỉnh Gia Lai</span>
+    </div>
+  </footer>
+
+  <!-- Thanh gọi nhanh trên điện thoại -->
+  <div class="mobile-dock">
+    <a href="#thong-tin" data-tab="trang-chu">Thông báo</a>
+    <a id="dock-call-link" href="tel:0900000000">Gọi Tổ trưởng</a>
+    <a href="#gop-y" data-tab="gop-y">Góp ý</a>
+  </div>
+
+  <!-- Modal đăng nhập Admin -->
+  <div id="admin-login-modal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h3>Đăng nhập Quản trị (Admin)</h3>
+      <p class="muted">Mật khẩu mặc định bản mẫu: <code>tdp7@2026</code> (nên đổi trong file <code>script.js</code> trước khi dùng chính thức).</p>
+      <form id="admin-login-form">
+        <label>
+          Mật khẩu quản trị
+          <input type="password" id="admin-password" required placeholder="Nhập mật khẩu..." />
+        </label>
+        <div class="btn-row">
+          <button type="submit" class="btn-primary">Đăng nhập</button>
+          <button type="button" id="close-login-modal" class="btn-secondary">Hủy</button>
+        </div>
+        <p id="login-error" class="error-text"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bảng điều khiển Admin (lưu LocalStorage + Xuất/Nhập JSON) -->
+  <div id="admin-panel-modal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h3>Bảng Quản trị Nội dung - Tổ dân phố 7</h3>
+        <button type="button" id="close-admin-panel" class="btn-secondary">Đóng</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab active" data-atab="tab-news">Đăng tin</button>
+        <button type="button" class="admin-tab" data-atab="tab-photos">Đăng hình</button>
+        <button type="button" class="admin-tab" data-atab="tab-leaders">Cán bộ Tổ</button>
+        <button type="button" class="admin-tab" data-atab="tab-docs">Văn bản / Biểu mẫu</button>
+        <button type="button" class="admin-tab" data-atab="tab-backup">Sao lưu / Khôi phục</button>
+      </div>
+
+      <!-- Tab 1: Đăng tin -->
+      <div id="tab-news" class="admin-tab-body active">
+        <form id="add-news-form" class="admin-form">
+          <input type="text" id="news-title" required placeholder="Tiêu đề thông báo..." />
+          <select id="news-category">
+            <option value="hop">Lịch họp</option>
+            <option value="phuong">Tin phường</option>
+            <option value="an-sinh">An sinh</option>
+          </select>
+          <textarea id="news-summary" rows="3" required placeholder="Nội dung tóm tắt thông báo..."></textarea>
+          <button type="submit" class="btn-primary">Thêm thông báo</button>
+        </form>
+        <div id="admin-news-list" class="admin-items"></div>
+      </div>
+
+      <!-- Tab 2: Đăng hình hoạt động & Banner -->
+      <div id="tab-photos" class="admin-tab-body">
+        <form id="add-photo-form" class="admin-form">
+          <label>
+            Đổi ảnh Banner hội trường (tùy chọn)
+            <input type="file" id="banner-file-input" accept="image/*" />
+          </label>
+          <input type="text" id="photo-caption" placeholder="Chú thích ảnh hoạt động mới..." />
+          <label>
+            Chọn ảnh hoạt động từ máy
+            <input type="file" id="photo-file-input" accept="image/*" />
+          </label>
+          <button type="submit" class="btn-primary">Thêm ảnh hoạt động</button>
+        </form>
+        <div id="admin-photo-list" class="admin-items"></div>
+      </div>
+
+      <!-- Tab 3: Thay đổi cán bộ Tổ -->
+      <div id="tab-leaders" class="admin-tab-body">
+        <div id="admin-leaders-list" class="admin-items"></div>
+      </div>
+
+      <!-- Tab 4: Văn bản & Biểu mẫu -->
+      <div id="tab-docs" class="admin-tab-body">
+        <form id="add-doc-form" class="admin-form">
+          <select id="doc-type">
+            <option value="legal">Văn bản pháp quy</option>
+            <option value="form">Biểu mẫu</option>
+          </select>
+          <input type="text" id="doc-title" required placeholder="Tên văn bản hoặc biểu mẫu..." />
+          <input type="text" id="doc-note" required placeholder="Ghi chú (VD: File PDF / Mang theo CCCD gốc)..." />
+          <button type="submit" class="btn-primary">Thêm tài liệu</button>
+        </form>
+        <div id="admin-doc-list" class="admin-items"></div>
+      </div>
+
+      <!-- Tab 5: Sao lưu JSON / Khôi phục mặc định -->
+      <div id="tab-backup" class="admin-tab-body">
+        <p class="muted">Dữ liệu chỉnh sửa được lưu tự động trên trình duyệt. Để đồng bộ cho mọi người trên GitHub Pages, hãy bấm <strong>Xuất file data.json</strong> và tải đè lên GitHub.</p>
+        <div class="btn-row">
+          <button type="button" id="export-json-btn" class="btn-primary">Xuất file data.json</button>
+          <label class="btn-secondary file-label">
+            Nhập file JSON
+            <input type="file" id="import-json-input" accept="application/json" hidden />
+          </label>
+          <button type="button" id="reset-default-btn" class="btn-danger">Khôi phục mặc định</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
