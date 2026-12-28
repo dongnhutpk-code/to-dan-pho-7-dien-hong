@@ -33,7 +33,7 @@ body {
 .banner-wrap {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
-  min-height: 210px;
+  min-height: 220px;
 }
 
 .banner-left {
@@ -55,6 +55,7 @@ body {
   text-transform: uppercase;
   text-align: left;
   color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 .banner-title {
@@ -64,6 +65,7 @@ body {
   text-align: center;
   color: var(--gold);
   letter-spacing: 0.02em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
 
 .banner-slogan {
@@ -72,12 +74,13 @@ body {
   font-weight: 600;
   text-align: center;
   color: #eef5ff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
 }
 
 .banner-right {
   background: #102a43;
   overflow: hidden;
-  min-height: 210px;
+  min-height: 220px;
 }
 
 .banner-right img {
@@ -121,14 +124,14 @@ body {
 }
 
 .container {
-  max-width: 1180px;
+  max-width: 1240px;
   margin: 20px auto;
   padding: 0 14px 36px;
 }
 
 .main-grid {
   display: grid;
-  grid-template-columns: 1.65fr 1fr;
+  grid-template-columns: 1.85fr 1fr;
   gap: 18px;
   align-items: start;
 }
@@ -186,31 +189,40 @@ body {
   margin-bottom: 6px;
 }
 
+/* Lưới ảnh hoạt động thoáng, rộng, dễ nhìn */
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 12px;
-  margin-top: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 12px;
 }
 
 .gallery-card {
+  margin: 0;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   overflow: hidden;
   background: #fafbfe;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(11, 60, 138, 0.12);
 }
 
 .gallery-card img {
   width: 100%;
-  height: 132px;
+  height: 230px;
   object-fit: cover;
   display: block;
   background: #e8eef7;
 }
 
 .gallery-caption {
-  padding: 8px 10px;
-  font-size: 0.88rem;
+  padding: 10px 12px;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--text);
 }
@@ -248,6 +260,7 @@ body {
   margin: 2px 0;
 }
 
+.leader-phone,
 .leader-email {
   font-size: 0.86rem;
   color: var(--muted);
@@ -363,16 +376,36 @@ textarea {
   font-size: 0.9rem;
 }
 
-/* Modal quản trị */
+.banner-preview-box {
+  min-height: 110px;
+  border-radius: 8px;
+  border: 1px dashed #9fb2cc;
+  background-color: var(--blue-dark);
+  background-position: center;
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.banner-preview-box .muted {
+  color: #eef5ff;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+/* Modal quản trị & lightbox */
 .modal {
   position: fixed;
   inset: 0;
-  background: rgba(10, 20, 38, 0.6);
+  background: rgba(10, 20, 38, 0.68);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 14px;
-  z-index: 50;
+  z-index: 60;
 }
 
 .modal-box {
@@ -383,6 +416,43 @@ textarea {
   overflow-y: auto;
   border-radius: 12px;
   padding: 18px;
+}
+
+.lightbox-box {
+  position: relative;
+  max-width: 960px;
+  width: 100%;
+  background: #0d1b2a;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+
+.lightbox-box img {
+  max-width: 100%;
+  max-height: 78vh;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.lightbox-caption {
+  margin: 10px 0 0;
+  color: #fff;
+  font-weight: 600;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #111;
+  border: 0;
+  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  font-size: 1.1rem;
+  cursor: pointer;
 }
 
 .modal-head {
@@ -453,8 +523,13 @@ textarea {
 
 @media (max-width: 860px) {
   .banner-wrap,
-  .main-grid {
+  .main-grid,
+  .gallery-grid {
     grid-template-columns: 1fr;
+  }
+
+  .gallery-card img {
+    height: 210px;
   }
 
   .form-grid {

@@ -47,7 +47,7 @@
 
         <section id="sec-hinh-anh" class="card">
           <h2>Hình ảnh hoạt động</h2>
-          <p class="muted">Các hoạt động tiêu biểu của Tổ dân phố 7 (mặc định nhận 5 ảnh <code>hoat-dong-01.jpg</code> đến <code>hoat-dong-05.jpg</code>).</p>
+          <p class="muted">Các hoạt động tiêu biểu của Tổ dân phố 7 (mặc định nhận 5 ảnh <code>hoat-dong-01.jpg</code> đến <code>hoat-dong-05.jpg</code>). Bấm vào ảnh để xem lớn.</p>
           <div id="galleryGrid" class="gallery-grid"></div>
         </section>
 
@@ -94,7 +94,16 @@
     </div>
   </main>
 
-  <!-- Bảng quản trị (ẩn mặc định, mở bằng mật khẩu local) -->
+  <!-- Xem ảnh lớn -->
+  <div id="lightboxModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Xem ảnh lớn">
+    <div class="lightbox-box">
+      <button type="button" id="btnCloseLightbox" class="lightbox-close" aria-label="Đóng">✕</button>
+      <img id="lightboxImg" src="" alt="" />
+      <p id="lightboxCaption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Bảng quản trị -->
   <div id="adminModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
     <div class="modal-box">
       <div class="modal-head">
@@ -103,9 +112,9 @@
       </div>
 
       <div id="adminLoginBox">
-        <p class="muted">Nhập mật khẩu quản trị cục bộ để chỉnh sửa nội dung.</p>
+        <p class="muted">Nhập mật khẩu quản trị cục bộ để chỉnh sửa nội dung (mặc định: <code>tdp7@2026</code>).</p>
         <div class="row">
-          <input type="password" id="adminPasswordInput" placeholder="Mật khẩu quản trị" />
+          <input type="password" id="adminPasswordInput" placeholder="Mật khẩu quản trị" autocomplete="current-password" />
           <button type="button" id="btnLoginAdmin" class="btn primary">Đăng nhập</button>
         </div>
         <p id="loginError" class="error-text"></p>
@@ -158,7 +167,7 @@
               <input type="text" id="gallerySrcInput" placeholder="Ví dụ: images/hoat-dong-06.jpg" />
             </label>
             <label class="full">
-              Hoặc chọn ảnh từ máy tính (lưu tạm trình duyệt dạng data URL)
+              Hoặc chọn ảnh từ máy tính (lưu tạm trình duyệt)
               <input type="file" id="galleryFileInput" accept="image/*" />
             </label>
             <div class="actions full">
@@ -175,13 +184,16 @@
 
         <div id="tab-banner" class="tab-panel">
           <label class="full">
-            Đường dẫn ảnh nền chìm khung trái (hiện mặc định <code>images/nen_chim_tdp7.jpg</code>)
+            Đường dẫn ảnh nền chìm khung trái (để trống nếu dùng nền xanh trơn hoặc ảnh tải từ máy)
             <input type="text" id="bannerBgInput" placeholder="Ví dụ: images/nen_chim_tdp7.jpg" />
           </label>
           <label class="full mt-12">
-            Hoặc chọn ảnh nền chìm từ máy tính (lưu tạm trình duyệt)
+            Hoặc chọn ảnh nền chìm từ máy tính (tự nén gọn để lưu vào trình duyệt)
             <input type="file" id="bannerBgFileInput" accept="image/*" />
           </label>
+          <div id="bannerPreviewBox" class="banner-preview-box mt-12">
+            <span class="muted">Xem trước nền khung trái</span>
+          </div>
           <div class="actions mt-12">
             <button type="button" id="btnSaveBannerBg" class="btn primary">Lưu ảnh nền khung trái</button>
             <button type="button" id="btnClearBannerBg" class="btn">Xóa nền (dùng xanh trơn)</button>
@@ -189,7 +201,7 @@
             <button type="button" id="btnResetDefault" class="btn danger">Khôi phục mặc định</button>
           </div>
           <p class="muted mt-12">
-            Ghi chú: Ảnh chọn trực tiếp từ máy lưu tại <code>localStorage</code> của trình duyệt hiện tại. Khi chốt xuất bản cho mọi người, nên tải file ảnh vào thư mục <code>images/</code> trên GitHub.
+            Ghi chú: Ảnh chọn từ máy sẽ tự nén nhẹ để lưu trong <code>localStorage</code>. Nếu gặp lỗi bộ nhớ đầy trên ảnh quá lớn, hãy tải file ảnh vào thư mục <code>images/</code> trên GitHub rồi nhập đường dẫn.
           </p>
         </div>
       </div>

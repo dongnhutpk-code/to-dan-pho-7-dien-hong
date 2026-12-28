@@ -1,5 +1,5 @@
 const STORAGE_KEY = "tdp7_dien_hong_v2_data";
-const ADMIN_PASS = "tdp7@2026"; // Đổi mật khẩu trước khi vận hành chính thức
+const ADMIN_PASS = "tdp7@2026"; // Mật khẩu mặc định để vào Quản trị
 
 const DEFAULT_DATA = {
   bannerLeftBg: "images/nen_chim_tdp7.jpg",
@@ -45,6 +45,7 @@ const DEFAULT_DATA = {
       id: "l1",
       role: "Bí thư Chi bộ",
       name: "Đang cập nhật",
+      phone: "",
       email: "",
       photo: "images/bi-thu-chi-bo.jpg"
     },
@@ -52,6 +53,7 @@ const DEFAULT_DATA = {
       id: "l2",
       role: "Tổ trưởng Tổ dân phố",
       name: "Đang cập nhật",
+      phone: "",
       email: "",
       photo: "images/to-truong.jpg"
     },
@@ -59,6 +61,7 @@ const DEFAULT_DATA = {
       id: "l3",
       role: "Trưởng Ban Công tác Mặt trận",
       name: "Đang cập nhật",
+      phone: "",
       email: "",
       photo: "images/mat-tran.jpg"
     }
@@ -88,27 +91,49 @@ let isAdmin = false;
 let pendingBannerDataUrl = "";
 let pendingGalleryDataUrl = "";
 
+function cloneDefault() {
+  return JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return structuredClone(DEFAULT_DATA);
+    if (!raw) return cloneDefault();
     const parsed = JSON.parse(raw);
+    const defaultLeaders = cloneDefault().leaders;
+    const leaders = Array.isArray(parsed.leaders) && parsed.leaders.length
+      ? parsed.leaders.map((l, idx) => ({
+          id: l.id || defaultLeaders[idx]?.id || `l_${idx}`,
+          role: l.role || defaultLeaders[idx]?.role || "",
+          name: l.name || "Đang cập nhật",
+          phone: typeof l.phone === "string" ? l.phone : "",
+          email: typeof l.email === "string" ? l.email : "",
+          photo: l.photo || defaultLeaders[idx]?.photo || "images/hoi-truong-tdp7.jpg"
+        }))
+      : defaultLeaders;
+
     return {
       bannerLeftBg: typeof parsed.bannerLeftBg === "string" ? parsed.bannerLeftBg : DEFAULT_DATA.bannerLeftBg,
-      notices: Array.isArray(parsed.notices) ? parsed.notices : structuredClone(DEFAULT_DATA.notices),
-      gallery: Array.isArray(parsed.gallery) && parsed.gallery.length ? parsed.gallery : structuredClone(DEFAULT_DATA.gallery),
-      leaders: Array.isArray(parsed.leaders) ? parsed.leaders : structuredClone(DEFAULT_DATA.leaders),
+      notices: Array.isArray(parsed.notices) ? parsed.notices : cloneDefault().notices,
+      gallery: Array.isArray(parsed.gallery) && parsed.gallery.length ? parsed.gallery : cloneDefault().gallery,
+      leaders,
       connections: Array.isArray(parsed.connections) && parsed.connections.length
         ? parsed.connections
-        : structuredClone(DEFAULT_DATA.connections)
+        : cloneDefault().connections
     };
   } catch {
-    return structuredClone(DEFAULT_DATA);
+    return cloneDefault();
   }
 }
 
 function saveState() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    alert("Ảnh chọn từ máy quá lớn nên trình duyệt không đủ chỗ lưu localStorage. Hãy tải ảnh lên thư mục images/ trên GitHub rồi nhập đường dẫn.");
+    return false;
+  }
 }
 
 function escapeHtml(str = "") {
@@ -119,22 +144,44 @@ function escapeHtml(str = "") {
     .replaceAll('"', "&quot;");
 }
 
-function readFileAsDataUrl(file) {
+function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = reject;
+      img.src = String(reader.result || "");
+    };
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
 }
 
+function buildBannerBgCss(src) {
+  if (!src) return "none";
+  return `linear-gradient(rgba(11,60,138,0.58), rgba(11,60,138,0.58)), url("${src}")`;
+}
+
 function renderBanner() {
   const left = document.getElementById("bannerLeft");
-  if (state.bannerLeftBg) {
-    left.style.backgroundImage = `linear-gradient(rgba(11,60,138,0.62), rgba(11,60,138,0.62)), url("${state.bannerLeftBg}")`;
-  } else {
-    left.style.backgroundImage = "none";
-  }
+  left.style.backgroundImage = buildBannerBgCss(state.bannerLeftBg);
+  renderBannerPreview();
+}
+
+function renderBannerPreview() {
+  const box = document.getElementById("bannerPreviewBox");
+  if (!box) return;
+  const src = pendingBannerDataUrl || document.getElementById("bannerBgInput")?.value.trim() || state.bannerLeftBg;
+  box.style.backgroundImage = buildBannerBgCss(src);
 }
 
 function renderNotices() {
@@ -157,8 +204,8 @@ function renderGallery() {
   const box = document.getElementById("galleryGrid");
   box.innerHTML = state.gallery
     .map(
-      (g) => `
-      <figure class="gallery-card">
+      (g, idx) => `
+      <figure class="gallery-card" onclick="openLightbox(${idx})">
         <img
           src="${escapeHtml(g.src)}"
           alt="${escapeHtml(g.caption || "Ảnh hoạt động")}"
@@ -170,6 +217,14 @@ function renderGallery() {
     )
     .join("");
 }
+
+window.openLightbox = function (idx) {
+  const g = state.gallery[idx];
+  if (!g) return;
+  document.getElementById("lightboxImg").src = g.src;
+  document.getElementById("lightboxCaption").textContent = g.caption || "Ảnh hoạt động";
+  document.getElementById("lightboxModal").classList.remove("hidden");
+};
 
 function renderLeaders() {
   const box = document.getElementById("leadersList");
@@ -186,6 +241,7 @@ function renderLeaders() {
         <div>
           <div class="leader-role">${escapeHtml(l.role)}</div>
           <div class="leader-name">${escapeHtml(l.name || "Đang cập nhật")}</div>
+          <div class="leader-phone">ĐT: ${l.phone ? escapeHtml(l.phone) : "Chưa cập nhật"}</div>
           <div class="leader-email">Email: ${l.email ? escapeHtml(l.email) : "Chưa cập nhật"}</div>
         </div>
       </div>
@@ -262,7 +318,11 @@ function renderAdminLeaders() {
             Họ và tên
             <input type="text" id="leaderName_${idx}" value="${escapeHtml(l.name)}" />
           </label>
-          <label class="full">
+          <label>
+            ĐT
+            <input type="tel" id="leaderPhone_${idx}" value="${escapeHtml(l.phone || "")}" placeholder="Ví dụ: 09xx xxx xxx" />
+          </label>
+          <label>
             Email
             <input type="email" id="leaderEmail_${idx}" value="${escapeHtml(l.email || "")}" placeholder="Để trống nếu chưa có" />
           </label>
@@ -312,17 +372,40 @@ window.deleteGallery = function (id) {
 window.saveLeader = function (idx) {
   const role = document.getElementById(`leaderRole_${idx}`).value.trim();
   const name = document.getElementById(`leaderName_${idx}`).value.trim();
+  const phone = document.getElementById(`leaderPhone_${idx}`).value.trim();
   const email = document.getElementById(`leaderEmail_${idx}`).value.trim();
   if (!state.leaders[idx]) return;
   state.leaders[idx].role = role || state.leaders[idx].role;
   state.leaders[idx].name = name || "Đang cập nhật";
+  state.leaders[idx].phone = phone;
   state.leaders[idx].email = email;
   saveState();
   renderLeaders();
   alert("Đã lưu thông tin lãnh đạo.");
 };
 
+function openAdminPanel() {
+  isAdmin = true;
+  document.getElementById("loginError").textContent = "";
+  document.getElementById("adminLoginBox").classList.add("hidden");
+  document.getElementById("adminPanel").classList.remove("hidden");
+  document.getElementById("adminBadge").classList.remove("hidden");
+  document.getElementById("bannerBgInput").value = state.bannerLeftBg.startsWith("data:") ? "" : state.bannerLeftBg;
+  renderBannerPreview();
+  renderAdminNotices();
+  renderAdminGallery();
+  renderAdminLeaders();
+}
+
 function bindEvents() {
+  document.getElementById("btnCloseLightbox").addEventListener("click", () => {
+    document.getElementById("lightboxModal").classList.add("hidden");
+  });
+
+  document.getElementById("lightboxModal").addEventListener("click", (e) => {
+    if (e.target.id === "lightboxModal") e.target.classList.add("hidden");
+  });
+
   document.getElementById("feedbackForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const name = document.getElementById("fbName").value.trim();
@@ -355,24 +438,31 @@ function bindEvents() {
   });
 
   const modal = document.getElementById("adminModal");
-  document.getElementById("btnOpenAdmin").addEventListener("click", () => modal.classList.remove("hidden"));
+  const passInput = document.getElementById("adminPasswordInput");
+
+  document.getElementById("btnOpenAdmin").addEventListener("click", () => {
+    modal.classList.remove("hidden");
+    if (isAdmin) {
+      openAdminPanel();
+    } else {
+      passInput.focus();
+    }
+  });
+
   document.getElementById("btnCloseAdmin").addEventListener("click", () => modal.classList.add("hidden"));
 
-  document.getElementById("btnLoginAdmin").addEventListener("click", () => {
-    const pass = document.getElementById("adminPasswordInput").value;
+  const handleLogin = () => {
+    const pass = passInput.value.trim();
     if (pass === ADMIN_PASS) {
-      isAdmin = true;
-      document.getElementById("loginError").textContent = "";
-      document.getElementById("adminLoginBox").classList.add("hidden");
-      document.getElementById("adminPanel").classList.remove("hidden");
-      document.getElementById("adminBadge").classList.remove("hidden");
-      document.getElementById("bannerBgInput").value = state.bannerLeftBg.startsWith("data:") ? "" : state.bannerLeftBg;
-      renderAdminNotices();
-      renderAdminGallery();
-      renderAdminLeaders();
+      openAdminPanel();
     } else {
-      document.getElementById("loginError").textContent = "Sai mật khẩu quản trị.";
+      document.getElementById("loginError").textContent = "Sai mật khẩu quản trị (mặc định: tdp7@2026).";
     }
+  };
+
+  document.getElementById("btnLoginAdmin").addEventListener("click", handleLogin);
+  passInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleLogin();
   });
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -413,7 +503,7 @@ function bindEvents() {
   document.getElementById("galleryFileInput").addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    pendingGalleryDataUrl = await readFileAsDataUrl(file);
+    pendingGalleryDataUrl = await compressImageFile(file, 1000, 0.72);
   });
 
   document.getElementById("galleryForm").addEventListener("submit", (e) => {
@@ -431,12 +521,13 @@ function bindEvents() {
     if (idx >= 0) state.gallery[idx] = item;
     else state.gallery.push(item);
 
-    saveState();
-    renderGallery();
-    renderAdminGallery();
-    e.target.reset();
-    document.getElementById("galleryId").value = "";
-    pendingGalleryDataUrl = "";
+    if (saveState()) {
+      renderGallery();
+      renderAdminGallery();
+      e.target.reset();
+      document.getElementById("galleryId").value = "";
+      pendingGalleryDataUrl = "";
+    }
   });
 
   document.getElementById("btnResetGallery").addEventListener("click", () => {
@@ -445,22 +536,31 @@ function bindEvents() {
     pendingGalleryDataUrl = "";
   });
 
+  document.getElementById("bannerBgInput").addEventListener("input", renderBannerPreview);
+
   document.getElementById("bannerBgFileInput").addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    pendingBannerDataUrl = await readFileAsDataUrl(file);
+    pendingBannerDataUrl = await compressImageFile(file, 1100, 0.72);
+    document.getElementById("bannerBgInput").value = "";
+    renderBannerPreview();
   });
 
   document.getElementById("btnSaveBannerBg").addEventListener("click", () => {
     const pathInput = document.getElementById("bannerBgInput").value.trim();
+    const prev = state.bannerLeftBg;
     if (pathInput) {
       state.bannerLeftBg = pathInput;
+      pendingBannerDataUrl = "";
     } else if (pendingBannerDataUrl) {
       state.bannerLeftBg = pendingBannerDataUrl;
     } else {
       state.bannerLeftBg = "";
     }
-    saveState();
+    if (!saveState()) {
+      state.bannerLeftBg = prev;
+      return;
+    }
     renderBanner();
     alert("Đã cập nhật ảnh nền khung trái.");
   });
@@ -487,9 +587,11 @@ function bindEvents() {
   document.getElementById("btnResetDefault").addEventListener("click", () => {
     if (!confirm("Khôi phục toàn bộ dữ liệu mặc định?")) return;
     localStorage.removeItem(STORAGE_KEY);
-    state = structuredClone(DEFAULT_DATA);
+    state = cloneDefault();
     pendingBannerDataUrl = "";
     pendingGalleryDataUrl = "";
+    document.getElementById("bannerBgInput").value = state.bannerLeftBg;
+    document.getElementById("bannerBgFileInput").value = "";
     renderAll();
     renderAdminNotices();
     renderAdminGallery();
