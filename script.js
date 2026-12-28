@@ -2,7 +2,7 @@ const STORAGE_KEY = "tdp7_dien_hong_v2_data";
 const ADMIN_PASS = "tdp7@2026"; // Đổi mật khẩu trước khi vận hành chính thức
 
 const DEFAULT_DATA = {
-  bannerLeftBg: "", // Để trống để anh tải ảnh nền chìm khung trái qua Quản trị
+  bannerLeftBg: "images/nen_chim_tdp7.jpg",
   notices: [
     {
       id: "n1",
@@ -32,6 +32,13 @@ const DEFAULT_DATA = {
       date: "2026 - 2027",
       body: "Phát động tổng vệ sinh ngày cuối tuần và biểu dương học sinh tiêu biểu."
     }
+  ],
+  gallery: [
+    { id: "g1", caption: "Hoạt động tổ dân phố 1", src: "images/hoat-dong-01.jpg" },
+    { id: "g2", caption: "Hoạt động tổ dân phố 2", src: "images/hoat-dong-02.jpg" },
+    { id: "g3", caption: "Hoạt động tổ dân phố 3", src: "images/hoat-dong-03.jpg" },
+    { id: "g4", caption: "Hoạt động tổ dân phố 4", src: "images/hoat-dong-04.jpg" },
+    { id: "g5", caption: "Hoạt động tổ dân phố 5", src: "images/hoat-dong-05.jpg" }
   ],
   leaders: [
     {
@@ -78,6 +85,8 @@ const DEFAULT_DATA = {
 
 let state = loadState();
 let isAdmin = false;
+let pendingBannerDataUrl = "";
+let pendingGalleryDataUrl = "";
 
 function loadState() {
   try {
@@ -85,8 +94,9 @@ function loadState() {
     if (!raw) return structuredClone(DEFAULT_DATA);
     const parsed = JSON.parse(raw);
     return {
-      bannerLeftBg: parsed.bannerLeftBg || "",
+      bannerLeftBg: typeof parsed.bannerLeftBg === "string" ? parsed.bannerLeftBg : DEFAULT_DATA.bannerLeftBg,
       notices: Array.isArray(parsed.notices) ? parsed.notices : structuredClone(DEFAULT_DATA.notices),
+      gallery: Array.isArray(parsed.gallery) && parsed.gallery.length ? parsed.gallery : structuredClone(DEFAULT_DATA.gallery),
       leaders: Array.isArray(parsed.leaders) ? parsed.leaders : structuredClone(DEFAULT_DATA.leaders),
       connections: Array.isArray(parsed.connections) && parsed.connections.length
         ? parsed.connections
@@ -109,6 +119,15 @@ function escapeHtml(str = "") {
     .replaceAll('"', "&quot;");
 }
 
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 function renderBanner() {
   const left = document.getElementById("bannerLeft");
   if (state.bannerLeftBg) {
@@ -129,6 +148,24 @@ function renderNotices() {
         <div class="notice-meta">Mục #${n.order || ""}${n.date ? ` • ${escapeHtml(n.date)}` : ""}</div>
         <div>${escapeHtml(n.body || "")}</div>
       </article>
+    `
+    )
+    .join("");
+}
+
+function renderGallery() {
+  const box = document.getElementById("galleryGrid");
+  box.innerHTML = state.gallery
+    .map(
+      (g) => `
+      <figure class="gallery-card">
+        <img
+          src="${escapeHtml(g.src)}"
+          alt="${escapeHtml(g.caption || "Ảnh hoạt động")}"
+          onerror="this.closest('.gallery-card').style.display='none';"
+        />
+        <figcaption class="gallery-caption">${escapeHtml(g.caption || "Ảnh hoạt động")}</figcaption>
+      </figure>
     `
     )
     .join("");
@@ -190,6 +227,26 @@ function renderAdminNotices() {
     .join("");
 }
 
+function renderAdminGallery() {
+  const box = document.getElementById("adminGalleryList");
+  box.innerHTML = state.gallery
+    .map(
+      (g) => `
+      <div class="admin-row">
+        <div>
+          <strong>${escapeHtml(g.caption)}</strong>
+          <div class="muted">${g.src.startsWith("data:") ? "Ảnh tải từ máy (localStorage)" : escapeHtml(g.src)}</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" onclick="editGallery('${g.id}')">Sửa</button>
+          <button type="button" class="btn danger" onclick="deleteGallery('${g.id}')">Xóa</button>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+}
+
 function renderAdminLeaders() {
   const box = document.getElementById("adminLeadersList");
   box.innerHTML = state.leaders
@@ -234,6 +291,22 @@ window.deleteNotice = function (id) {
   saveState();
   renderNotices();
   renderAdminNotices();
+};
+
+window.editGallery = function (id) {
+  const g = state.gallery.find((item) => item.id === id);
+  if (!g) return;
+  document.getElementById("galleryId").value = g.id;
+  document.getElementById("galleryCaption").value = g.caption || "";
+  document.getElementById("gallerySrcInput").value = g.src.startsWith("data:") ? "" : g.src;
+  pendingGalleryDataUrl = g.src.startsWith("data:") ? g.src : "";
+};
+
+window.deleteGallery = function (id) {
+  state.gallery = state.gallery.filter((item) => item.id !== id);
+  saveState();
+  renderGallery();
+  renderAdminGallery();
 };
 
 window.saveLeader = function (idx) {
@@ -293,8 +366,9 @@ function bindEvents() {
       document.getElementById("adminLoginBox").classList.add("hidden");
       document.getElementById("adminPanel").classList.remove("hidden");
       document.getElementById("adminBadge").classList.remove("hidden");
-      document.getElementById("bannerBgInput").value = state.bannerLeftBg || "";
+      document.getElementById("bannerBgInput").value = state.bannerLeftBg.startsWith("data:") ? "" : state.bannerLeftBg;
       renderAdminNotices();
+      renderAdminGallery();
       renderAdminLeaders();
     } else {
       document.getElementById("loginError").textContent = "Sai mật khẩu quản trị.";
@@ -336,11 +410,68 @@ function bindEvents() {
     document.getElementById("noticeId").value = "";
   });
 
+  document.getElementById("galleryFileInput").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    pendingGalleryDataUrl = await readFileAsDataUrl(file);
+  });
+
+  document.getElementById("galleryForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = document.getElementById("galleryId").value || `g_${Date.now()}`;
+    const caption = document.getElementById("galleryCaption").value.trim();
+    const srcInput = document.getElementById("gallerySrcInput").value.trim();
+    const src = srcInput || pendingGalleryDataUrl;
+    if (!src) {
+      alert("Vui lòng nhập đường dẫn ảnh (ví dụ images/hoat-dong-06.jpg) hoặc chọn ảnh từ máy.");
+      return;
+    }
+    const item = { id, caption, src };
+    const idx = state.gallery.findIndex((g) => g.id === id);
+    if (idx >= 0) state.gallery[idx] = item;
+    else state.gallery.push(item);
+
+    saveState();
+    renderGallery();
+    renderAdminGallery();
+    e.target.reset();
+    document.getElementById("galleryId").value = "";
+    pendingGalleryDataUrl = "";
+  });
+
+  document.getElementById("btnResetGallery").addEventListener("click", () => {
+    document.getElementById("galleryForm").reset();
+    document.getElementById("galleryId").value = "";
+    pendingGalleryDataUrl = "";
+  });
+
+  document.getElementById("bannerBgFileInput").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    pendingBannerDataUrl = await readFileAsDataUrl(file);
+  });
+
   document.getElementById("btnSaveBannerBg").addEventListener("click", () => {
-    state.bannerLeftBg = document.getElementById("bannerBgInput").value.trim();
+    const pathInput = document.getElementById("bannerBgInput").value.trim();
+    if (pathInput) {
+      state.bannerLeftBg = pathInput;
+    } else if (pendingBannerDataUrl) {
+      state.bannerLeftBg = pendingBannerDataUrl;
+    } else {
+      state.bannerLeftBg = "";
+    }
     saveState();
     renderBanner();
-    alert("Đã cập nhật nền khung trái.");
+    alert("Đã cập nhật ảnh nền khung trái.");
+  });
+
+  document.getElementById("btnClearBannerBg").addEventListener("click", () => {
+    state.bannerLeftBg = "";
+    pendingBannerDataUrl = "";
+    document.getElementById("bannerBgInput").value = "";
+    document.getElementById("bannerBgFileInput").value = "";
+    saveState();
+    renderBanner();
   });
 
   document.getElementById("btnExportJson").addEventListener("click", () => {
@@ -355,10 +486,13 @@ function bindEvents() {
 
   document.getElementById("btnResetDefault").addEventListener("click", () => {
     if (!confirm("Khôi phục toàn bộ dữ liệu mặc định?")) return;
+    localStorage.removeItem(STORAGE_KEY);
     state = structuredClone(DEFAULT_DATA);
-    saveState();
+    pendingBannerDataUrl = "";
+    pendingGalleryDataUrl = "";
     renderAll();
     renderAdminNotices();
+    renderAdminGallery();
     renderAdminLeaders();
   });
 }
@@ -366,6 +500,7 @@ function bindEvents() {
 function renderAll() {
   renderBanner();
   renderNotices();
+  renderGallery();
   renderLeaders();
   renderConnections();
 }

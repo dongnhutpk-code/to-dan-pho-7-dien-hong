@@ -26,6 +26,7 @@
 
     <nav class="top-nav" aria-label="Điều hướng chính">
       <a href="#sec-thong-bao">Thông báo</a>
+      <a href="#sec-hinh-anh">Hình ảnh hoạt động</a>
       <a href="#sec-lanh-dao">Lãnh đạo</a>
       <a href="#sec-ket-noi">Kết nối</a>
       <a href="#sec-gop-y">Góp ý &amp; Zalo</a>
@@ -42,6 +43,12 @@
             <span id="adminBadge" class="badge hidden">Chế độ Quản trị</span>
           </div>
           <div id="noticesList" class="notice-list"></div>
+        </section>
+
+        <section id="sec-hinh-anh" class="card">
+          <h2>Hình ảnh hoạt động</h2>
+          <p class="muted">Các hoạt động tiêu biểu của Tổ dân phố 7 (mặc định nhận 5 ảnh <code>hoat-dong-01.jpg</code> đến <code>hoat-dong-05.jpg</code>).</p>
+          <div id="galleryGrid" class="gallery-grid"></div>
         </section>
 
         <section id="sec-gop-y" class="card">
@@ -107,6 +114,7 @@
       <div id="adminPanel" class="hidden">
         <div class="admin-tabs">
           <button type="button" class="tab-btn active" data-tab="tab-notices">Thông báo</button>
+          <button type="button" class="tab-btn" data-tab="tab-gallery">Hình ảnh hoạt động</button>
           <button type="button" class="tab-btn" data-tab="tab-leaders">Lãnh đạo</button>
           <button type="button" class="tab-btn" data-tab="tab-banner">Banner &amp; Kết nối</button>
         </div>
@@ -138,22 +146,50 @@
           <div id="adminNoticesList" class="admin-items"></div>
         </div>
 
+        <div id="tab-gallery" class="tab-panel">
+          <form id="galleryForm" class="form-grid">
+            <input type="hidden" id="galleryId" />
+            <label class="full">
+              Chú thích ảnh hoạt động
+              <input type="text" id="galleryCaption" required placeholder="Ví dụ: Ra quân vệ sinh tuyến hẻm" />
+            </label>
+            <label class="full">
+              Đường dẫn ảnh trong repo (ưu tiên dùng nếu đăng lên GitHub Pages)
+              <input type="text" id="gallerySrcInput" placeholder="Ví dụ: images/hoat-dong-06.jpg" />
+            </label>
+            <label class="full">
+              Hoặc chọn ảnh từ máy tính (lưu tạm trình duyệt dạng data URL)
+              <input type="file" id="galleryFileInput" accept="image/*" />
+            </label>
+            <div class="actions full">
+              <button type="submit" class="btn primary">Lưu ảnh hoạt động</button>
+              <button type="button" id="btnResetGallery" class="btn">Tạo mới</button>
+            </div>
+          </form>
+          <div id="adminGalleryList" class="admin-items"></div>
+        </div>
+
         <div id="tab-leaders" class="tab-panel">
           <div id="adminLeadersList" class="admin-items"></div>
         </div>
 
         <div id="tab-banner" class="tab-panel">
           <label class="full">
-            Đường dẫn ảnh nền chìm khung trái (để trống nếu dùng nền xanh trơn)
-            <input type="text" id="bannerBgInput" placeholder="Ví dụ: images/nen-chim-tdp7.jpg" />
+            Đường dẫn ảnh nền chìm khung trái (hiện mặc định <code>images/nen_chim_tdp7.jpg</code>)
+            <input type="text" id="bannerBgInput" placeholder="Ví dụ: images/nen_chim_tdp7.jpg" />
+          </label>
+          <label class="full mt-12">
+            Hoặc chọn ảnh nền chìm từ máy tính (lưu tạm trình duyệt)
+            <input type="file" id="bannerBgFileInput" accept="image/*" />
           </label>
           <div class="actions mt-12">
             <button type="button" id="btnSaveBannerBg" class="btn primary">Lưu ảnh nền khung trái</button>
+            <button type="button" id="btnClearBannerBg" class="btn">Xóa nền (dùng xanh trơn)</button>
             <button type="button" id="btnExportJson" class="btn">Xuất JSON</button>
             <button type="button" id="btnResetDefault" class="btn danger">Khôi phục mặc định</button>
           </div>
           <p class="muted mt-12">
-            Ghi chú: Dữ liệu chỉnh sửa lưu tại trình duyệt (localStorage). Khi chốt nội dung, dùng Xuất JSON để đồng bộ vào mã nguồn.
+            Ghi chú: Ảnh chọn trực tiếp từ máy lưu tại <code>localStorage</code> của trình duyệt hiện tại. Khi chốt xuất bản cho mọi người, nên tải file ảnh vào thư mục <code>images/</code> trên GitHub.
           </p>
         </div>
       </div>
