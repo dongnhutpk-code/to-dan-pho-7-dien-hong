@@ -1,0 +1,374 @@
+const STORAGE_KEY = "tdp7_dien_hong_v2_data";
+const ADMIN_PASS = "tdp7@2026"; // Đổi mật khẩu trước khi vận hành chính thức
+
+const DEFAULT_DATA = {
+  bannerLeftBg: "", // Để trống để anh tải ảnh nền chìm khung trái qua Quản trị
+  notices: [
+    {
+      id: "n1",
+      order: 1,
+      title: "Họp tổ dân phố định kỳ đầu năm 2027",
+      date: "01/2027",
+      body: "Triển khai kế hoạch hoạt động, phối hợp công tác và lắng nghe ý kiến hộ dân."
+    },
+    {
+      id: "n2",
+      order: 2,
+      title: "Rà soát danh sách mừng thọ Hội Người cao tuổi",
+      date: "Định kỳ",
+      body: "Tổng hợp danh sách các cụ tròn tuổi theo quy định để trình phường xét duyệt."
+    },
+    {
+      id: "n3",
+      order: 3,
+      title: "Thông báo lịch thu gom rác và giữ gìn vệ sinh tuyến hẻm",
+      date: "Hàng tuần",
+      body: "Đề nghị các hộ đưa rác đúng giờ, không để vật dụng lấn chiếm lòng hẻm."
+    },
+    {
+      id: "n4",
+      order: 4,
+      title: "Phong trào khuyến học & vệ sinh khu dân cư",
+      date: "2026 - 2027",
+      body: "Phát động tổng vệ sinh ngày cuối tuần và biểu dương học sinh tiêu biểu."
+    }
+  ],
+  leaders: [
+    {
+      id: "l1",
+      role: "Bí thư Chi bộ",
+      name: "Đang cập nhật",
+      email: "",
+      photo: "images/bi-thu-chi-bo.jpg"
+    },
+    {
+      id: "l2",
+      role: "Tổ trưởng Tổ dân phố",
+      name: "Đang cập nhật",
+      email: "",
+      photo: "images/to-truong.jpg"
+    },
+    {
+      id: "l3",
+      role: "Trưởng Ban Công tác Mặt trận",
+      name: "Đang cập nhật",
+      email: "",
+      photo: "images/mat-tran.jpg"
+    }
+  ],
+  connections: [
+    { label: "Website · Báo Gia Lai", url: "https://baogialai.com.vn/" },
+    { label: "Website · Bộ Giáo dục - Đào tạo", url: "https://moet.gov.vn/" },
+    { label: "Website · Đảng ủy phường Diên Hồng", url: "https://dienhong.gialai.gov.vn/chinh-quyen/ubnd-xa" },
+    { label: "Website · UBND phường Diên Hồng", url: "https://dienhong.gialai.gov.vn/" },
+    { label: "Facebook · Thông tin Chính phủ", url: "https://www.facebook.com/share/1CnoAApJsx/?mibextid=wwXIfr" },
+    { label: "Facebook · Ngân hàng CSXH Gia Lai", url: "https://www.facebook.com/share/1QVrqvoXYJ/?mibextid=wwXIfr" },
+    { label: "Facebook · Đảng ủy P.Diên Hồng", url: "https://www.facebook.com/share/1arY83EF66/?mibextid=wwXIfr" },
+    { label: "Facebook · UBND P.Diên Hồng", url: "https://www.facebook.com/share/1CCMs7fysg/?mibextid=wwXIfr" },
+    { label: "Facebook · Công đoàn P.Diên Hồng", url: "https://www.facebook.com/share/1FaAaPqeXc/?mibextid=wwXIfr" },
+    { label: "Facebook · Công an P.Diên Hồng", url: "https://www.facebook.com/share/1H23zvQyvK/?mibextid=wwXIfr" },
+    { label: "Facebook · Báo Gia Lai", url: "https://www.facebook.com/share/1Qo5pzWvu8/?mibextid=wwXIfr" },
+    { label: "Facebook · Hương Sen Việt", url: "https://www.facebook.com/share/1AQ2bKCe9y/?mibextid=wwXIfr" },
+    { label: "Facebook · UB MTTQVN P.Diên Hồng", url: "https://www.facebook.com/share/1EcxheiKQL/?mibextid=wwXIfr" },
+    { label: "Facebook · Tuổi trẻ Diên Hồng", url: "https://www.facebook.com/share/1AJUqFBdVf/?mibextid=wwXIfr" },
+    { label: "Facebook · Hội Nông dân P.Diên Hồng", url: "https://www.facebook.com/share/1GEUUiF8y7/?mibextid=wwXIfr" },
+    { label: "Facebook · Hội Phụ nữ P.Diên Hồng", url: "https://www.facebook.com/share/1AGUJTEDzE/?mibextid=wwXIfr" }
+  ]
+};
+
+let state = loadState();
+let isAdmin = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_DATA);
+    const parsed = JSON.parse(raw);
+    return {
+      bannerLeftBg: parsed.bannerLeftBg || "",
+      notices: Array.isArray(parsed.notices) ? parsed.notices : structuredClone(DEFAULT_DATA.notices),
+      leaders: Array.isArray(parsed.leaders) ? parsed.leaders : structuredClone(DEFAULT_DATA.leaders),
+      connections: Array.isArray(parsed.connections) && parsed.connections.length
+        ? parsed.connections
+        : structuredClone(DEFAULT_DATA.connections)
+    };
+  } catch {
+    return structuredClone(DEFAULT_DATA);
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function escapeHtml(str = "") {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function renderBanner() {
+  const left = document.getElementById("bannerLeft");
+  if (state.bannerLeftBg) {
+    left.style.backgroundImage = `linear-gradient(rgba(11,60,138,0.62), rgba(11,60,138,0.62)), url("${state.bannerLeftBg}")`;
+  } else {
+    left.style.backgroundImage = "none";
+  }
+}
+
+function renderNotices() {
+  const box = document.getElementById("noticesList");
+  const sorted = [...state.notices].sort((a, b) => (a.order || 99) - (b.order || 99));
+  box.innerHTML = sorted
+    .map(
+      (n) => `
+      <article class="notice-item">
+        <h3>${escapeHtml(n.title)}</h3>
+        <div class="notice-meta">Mục #${n.order || ""}${n.date ? ` • ${escapeHtml(n.date)}` : ""}</div>
+        <div>${escapeHtml(n.body || "")}</div>
+      </article>
+    `
+    )
+    .join("");
+}
+
+function renderLeaders() {
+  const box = document.getElementById("leadersList");
+  box.innerHTML = state.leaders
+    .map(
+      (l) => `
+      <div class="leader-card">
+        <img
+          class="leader-avatar"
+          src="${escapeHtml(l.photo || "images/hoi-truong-tdp7.jpg")}"
+          alt="${escapeHtml(l.role)}"
+          onerror="this.src='images/hoi-truong-tdp7.jpg';"
+        />
+        <div>
+          <div class="leader-role">${escapeHtml(l.role)}</div>
+          <div class="leader-name">${escapeHtml(l.name || "Đang cập nhật")}</div>
+          <div class="leader-email">Email: ${l.email ? escapeHtml(l.email) : "Chưa cập nhật"}</div>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+}
+
+function renderConnections() {
+  const box = document.getElementById("connectionsList");
+  box.innerHTML = state.connections
+    .map((c) => {
+      const linkHtml = c.url
+        ? `<a href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer">Mở trang</a>`
+        : `<span class="pending">Chờ cập nhật link</span>`;
+      return `<li class="connect-item"><span>${escapeHtml(c.label)}</span>${linkHtml}</li>`;
+    })
+    .join("");
+}
+
+function renderAdminNotices() {
+  const box = document.getElementById("adminNoticesList");
+  const sorted = [...state.notices].sort((a, b) => (a.order || 99) - (b.order || 99));
+  box.innerHTML = sorted
+    .map(
+      (n) => `
+      <div class="admin-row">
+        <div>
+          <strong>#${n.order} - ${escapeHtml(n.title)}</strong>
+          <div class="muted">${escapeHtml(n.date || "")}</div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" onclick="editNotice('${n.id}')">Sửa</button>
+          <button type="button" class="btn danger" onclick="deleteNotice('${n.id}')">Xóa</button>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+}
+
+function renderAdminLeaders() {
+  const box = document.getElementById("adminLeadersList");
+  box.innerHTML = state.leaders
+    .map(
+      (l, idx) => `
+      <div class="admin-row" style="flex-direction:column;align-items:stretch;">
+        <div class="form-grid">
+          <label>
+            Chức danh (đã bỏ "Tổ dân phố 7")
+            <input type="text" id="leaderRole_${idx}" value="${escapeHtml(l.role)}" />
+          </label>
+          <label>
+            Họ và tên
+            <input type="text" id="leaderName_${idx}" value="${escapeHtml(l.name)}" />
+          </label>
+          <label class="full">
+            Email
+            <input type="email" id="leaderEmail_${idx}" value="${escapeHtml(l.email || "")}" placeholder="Để trống nếu chưa có" />
+          </label>
+        </div>
+        <div class="actions mt-12">
+          <button type="button" class="btn primary" onclick="saveLeader(${idx})">Lưu chức danh</button>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+}
+
+window.editNotice = function (id) {
+  const n = state.notices.find((item) => item.id === id);
+  if (!n) return;
+  document.getElementById("noticeId").value = n.id;
+  document.getElementById("noticeTitle").value = n.title;
+  document.getElementById("noticeDate").value = n.date || "";
+  document.getElementById("noticeOrder").value = n.order || 1;
+  document.getElementById("noticeBody").value = n.body || "";
+};
+
+window.deleteNotice = function (id) {
+  state.notices = state.notices.filter((item) => item.id !== id);
+  saveState();
+  renderNotices();
+  renderAdminNotices();
+};
+
+window.saveLeader = function (idx) {
+  const role = document.getElementById(`leaderRole_${idx}`).value.trim();
+  const name = document.getElementById(`leaderName_${idx}`).value.trim();
+  const email = document.getElementById(`leaderEmail_${idx}`).value.trim();
+  if (!state.leaders[idx]) return;
+  state.leaders[idx].role = role || state.leaders[idx].role;
+  state.leaders[idx].name = name || "Đang cập nhật";
+  state.leaders[idx].email = email;
+  saveState();
+  renderLeaders();
+  alert("Đã lưu thông tin lãnh đạo.");
+};
+
+function bindEvents() {
+  document.getElementById("feedbackForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("fbName").value.trim();
+    const topic = document.getElementById("fbTopic").value.trim() || "Góp ý chung";
+    const content = document.getElementById("fbContent").value.trim();
+    const msg = [
+      "[TỔ DÂN PHỐ 7 - PHƯỜNG DIÊN HỒNG, GIA LAI]",
+      `Người góp ý: ${name}`,
+      `Chủ đề: ${topic}`,
+      `Nội dung: ${content}`
+    ].join("\n");
+    document.getElementById("zaloPreview").value = msg;
+    document.getElementById("fbStatus").textContent = "Đã tạo mẫu tin nhắn Zalo.";
+  });
+
+  document.getElementById("btnCopyZalo").addEventListener("click", async () => {
+    const preview = document.getElementById("zaloPreview");
+    if (!preview.value.trim()) {
+      document.getElementById("fbStatus").textContent = "Hãy tạo tin nhắn trước khi sao chép.";
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(preview.value);
+      document.getElementById("fbStatus").textContent = "Đã sao chép nội dung vào bộ nhớ tạm.";
+    } catch {
+      preview.select();
+      document.execCommand("copy");
+      document.getElementById("fbStatus").textContent = "Đã sao chép nội dung.";
+    }
+  });
+
+  const modal = document.getElementById("adminModal");
+  document.getElementById("btnOpenAdmin").addEventListener("click", () => modal.classList.remove("hidden"));
+  document.getElementById("btnCloseAdmin").addEventListener("click", () => modal.classList.add("hidden"));
+
+  document.getElementById("btnLoginAdmin").addEventListener("click", () => {
+    const pass = document.getElementById("adminPasswordInput").value;
+    if (pass === ADMIN_PASS) {
+      isAdmin = true;
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("adminLoginBox").classList.add("hidden");
+      document.getElementById("adminPanel").classList.remove("hidden");
+      document.getElementById("adminBadge").classList.remove("hidden");
+      document.getElementById("bannerBgInput").value = state.bannerLeftBg || "";
+      renderAdminNotices();
+      renderAdminLeaders();
+    } else {
+      document.getElementById("loginError").textContent = "Sai mật khẩu quản trị.";
+    }
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  document.getElementById("noticeForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const id = document.getElementById("noticeId").value || `n_${Date.now()}`;
+    const item = {
+      id,
+      title: document.getElementById("noticeTitle").value.trim(),
+      date: document.getElementById("noticeDate").value.trim(),
+      order: Number(document.getElementById("noticeOrder").value) || 1,
+      body: document.getElementById("noticeBody").value.trim()
+    };
+    const idx = state.notices.findIndex((n) => n.id === id);
+    if (idx >= 0) state.notices[idx] = item;
+    else state.notices.push(item);
+
+    saveState();
+    renderNotices();
+    renderAdminNotices();
+    e.target.reset();
+    document.getElementById("noticeId").value = "";
+  });
+
+  document.getElementById("btnResetNotice").addEventListener("click", () => {
+    document.getElementById("noticeForm").reset();
+    document.getElementById("noticeId").value = "";
+  });
+
+  document.getElementById("btnSaveBannerBg").addEventListener("click", () => {
+    state.bannerLeftBg = document.getElementById("bannerBgInput").value.trim();
+    saveState();
+    renderBanner();
+    alert("Đã cập nhật nền khung trái.");
+  });
+
+  document.getElementById("btnExportJson").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "tdp7-data.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("btnResetDefault").addEventListener("click", () => {
+    if (!confirm("Khôi phục toàn bộ dữ liệu mặc định?")) return;
+    state = structuredClone(DEFAULT_DATA);
+    saveState();
+    renderAll();
+    renderAdminNotices();
+    renderAdminLeaders();
+  });
+}
+
+function renderAll() {
+  renderBanner();
+  renderNotices();
+  renderLeaders();
+  renderConnections();
+}
+
+bindEvents();
+renderAll();

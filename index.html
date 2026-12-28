@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng thông tin Tổ dân phố 7 - Phường Diên Hồng, Tỉnh Gia Lai</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="banner-wrap">
+      <div class="banner-left" id="bannerLeft">
+        <span class="banner-top-left">UBND PHƯỜNG DIÊN HỒNG, TỈNH GIA LAI</span>
+        <h1 class="banner-title">CỔNG THÔNG TIN TỔ DÂN PHỐ 7</h1>
+        <p class="banner-slogan">Đoàn kết • Kỷ cương • Nghĩa tình</p>
+      </div>
+      <div class="banner-right">
+        <img
+          id="bannerPhoto"
+          src="images/hoi-truong-tdp7.jpg"
+          alt="Hội trường Tổ dân phố 7 - Phường Diên Hồng"
+          onerror="this.style.display='none';"
+        />
+      </div>
+    </div>
+
+    <nav class="top-nav" aria-label="Điều hướng chính">
+      <a href="#sec-thong-bao">Thông báo</a>
+      <a href="#sec-lanh-dao">Lãnh đạo</a>
+      <a href="#sec-ket-noi">Kết nối</a>
+      <a href="#sec-gop-y">Góp ý &amp; Zalo</a>
+      <button type="button" id="btnOpenAdmin" class="nav-admin-btn">Quản trị</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="main-grid">
+      <div class="content-col">
+        <section id="sec-thong-bao" class="card">
+          <div class="card-head">
+            <h2>Thông báo &amp; Thông tin Tổ dân phố</h2>
+            <span id="adminBadge" class="badge hidden">Chế độ Quản trị</span>
+          </div>
+          <div id="noticesList" class="notice-list"></div>
+        </section>
+
+        <section id="sec-gop-y" class="card">
+          <h2>Góp ý &amp; Gửi tin nhắn Zalo</h2>
+          <form id="feedbackForm" class="form-grid">
+            <label>
+              Họ và tên người góp ý
+              <input type="text" id="fbName" placeholder="Ví dụ: Nguyễn Văn A" required />
+            </label>
+            <label>
+              Chủ đề
+              <input type="text" id="fbTopic" placeholder="Ví dụ: Thu gom rác tuyến hẻm" />
+            </label>
+            <label class="full">
+              Nội dung góp ý
+              <textarea id="fbContent" rows="3" placeholder="Nhập ý kiến đóng góp..." required></textarea>
+            </label>
+            <div class="actions full">
+              <button type="submit" class="btn primary">Tạo tin nhắn gửi Zalo</button>
+              <button type="button" id="btnCopyZalo" class="btn">Sao chép nội dung</button>
+            </div>
+          </form>
+          <label class="full mt-12">
+            Mẫu tin nhắn Zalo
+            <textarea id="zaloPreview" rows="5" readonly placeholder="Bấm 'Tạo tin nhắn gửi Zalo' để tạo nội dung..."></textarea>
+          </label>
+          <p id="fbStatus" class="status-text" role="status"></p>
+        </section>
+      </div>
+
+      <aside class="side-col">
+        <section id="sec-lanh-dao" class="card">
+          <h2>Lãnh đạo Tổ dân phố</h2>
+          <div id="leadersList" class="leader-list"></div>
+        </section>
+
+        <section id="sec-ket-noi" class="card">
+          <h2>Kết nối</h2>
+          <p class="muted">Các trang thông tin trên Website và Facebook.</p>
+          <ul id="connectionsList" class="connect-list"></ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Bảng quản trị (ẩn mặc định, mở bằng mật khẩu local) -->
+  <div id="adminModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="adminTitle">Quản trị Cổng thông tin</h2>
+        <button type="button" id="btnCloseAdmin" class="icon-btn" aria-label="Đóng">✕</button>
+      </div>
+
+      <div id="adminLoginBox">
+        <p class="muted">Nhập mật khẩu quản trị cục bộ để chỉnh sửa nội dung.</p>
+        <div class="row">
+          <input type="password" id="adminPasswordInput" placeholder="Mật khẩu quản trị" />
+          <button type="button" id="btnLoginAdmin" class="btn primary">Đăng nhập</button>
+        </div>
+        <p id="loginError" class="error-text"></p>
+      </div>
+
+      <div id="adminPanel" class="hidden">
+        <div class="admin-tabs">
+          <button type="button" class="tab-btn active" data-tab="tab-notices">Thông báo</button>
+          <button type="button" class="tab-btn" data-tab="tab-leaders">Lãnh đạo</button>
+          <button type="button" class="tab-btn" data-tab="tab-banner">Banner &amp; Kết nối</button>
+        </div>
+
+        <div id="tab-notices" class="tab-panel active">
+          <form id="noticeForm" class="form-grid">
+            <input type="hidden" id="noticeId" />
+            <label class="full">
+              Tiêu đề mục con
+              <input type="text" id="noticeTitle" required placeholder="Ví dụ: Họp tổ dân phố định kỳ đầu năm 2027" />
+            </label>
+            <label>
+              Ngày / Thời gian
+              <input type="text" id="noticeDate" placeholder="Ví dụ: 01/2027" />
+            </label>
+            <label>
+              Thứ tự hiển thị
+              <input type="number" id="noticeOrder" min="1" value="1" />
+            </label>
+            <label class="full">
+              Nội dung chi tiết
+              <textarea id="noticeBody" rows="3" placeholder="Nội dung thông báo..."></textarea>
+            </label>
+            <div class="actions full">
+              <button type="submit" class="btn primary">Lưu mục thông báo</button>
+              <button type="button" id="btnResetNotice" class="btn">Tạo mới</button>
+            </div>
+          </form>
+          <div id="adminNoticesList" class="admin-items"></div>
+        </div>
+
+        <div id="tab-leaders" class="tab-panel">
+          <div id="adminLeadersList" class="admin-items"></div>
+        </div>
+
+        <div id="tab-banner" class="tab-panel">
+          <label class="full">
+            Đường dẫn ảnh nền chìm khung trái (để trống nếu dùng nền xanh trơn)
+            <input type="text" id="bannerBgInput" placeholder="Ví dụ: images/nen-chim-tdp7.jpg" />
+          </label>
+          <div class="actions mt-12">
+            <button type="button" id="btnSaveBannerBg" class="btn primary">Lưu ảnh nền khung trái</button>
+            <button type="button" id="btnExportJson" class="btn">Xuất JSON</button>
+            <button type="button" id="btnResetDefault" class="btn danger">Khôi phục mặc định</button>
+          </div>
+          <p class="muted mt-12">
+            Ghi chú: Dữ liệu chỉnh sửa lưu tại trình duyệt (localStorage). Khi chốt nội dung, dùng Xuất JSON để đồng bộ vào mã nguồn.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
