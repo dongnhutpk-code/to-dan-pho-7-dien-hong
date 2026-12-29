@@ -126,7 +126,7 @@ body {
 .container {
   max-width: 1240px;
   margin: 20px auto;
-  padding: 0 14px 36px;
+  padding: 0 14px 24px;
 }
 
 .main-grid {
@@ -189,7 +189,6 @@ body {
   margin-bottom: 6px;
 }
 
-/* Lưới ảnh hoạt động thoáng, rộng, dễ nhìn */
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -292,11 +291,6 @@ body {
   font-weight: 600;
 }
 
-.connect-item .pending {
-  color: var(--muted);
-  font-size: 0.84rem;
-}
-
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -396,7 +390,32 @@ textarea {
   border-radius: 6px;
 }
 
-/* Modal quản trị & lightbox */
+.site-footer {
+  background: var(--blue-dark);
+  color: #eef5ff;
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+
+.footer-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.92rem;
+}
+
+.visitor-counter {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--gold);
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
 .modal {
   position: fixed;
   inset: 0;

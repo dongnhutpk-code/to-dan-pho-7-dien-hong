@@ -1,5 +1,6 @@
 const STORAGE_KEY = "tdp7_dien_hong_v2_data";
-const ADMIN_PASS = "tdp7@2026"; // Mật khẩu mặc định để vào Quản trị
+const VISITOR_STORAGE_KEY = "tdp7_dien_hong_visits_local";
+const ADMIN_PASS = "tdp7@2026"; // Đổi mật khẩu trước khi xuất bản
 
 const DEFAULT_DATA = {
   bannerLeftBg: "images/nen_chim_tdp7.jpg",
@@ -86,7 +87,7 @@ const DEFAULT_DATA = {
   ]
 };
 
-let state = loadState();
+let state = loadLocalState();
 let isAdmin = false;
 let pendingBannerDataUrl = "";
 let pendingGalleryDataUrl = "";
@@ -95,34 +96,50 @@ function cloneDefault() {
   return JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
 
-function loadState() {
+function normalizeData(parsed) {
+  if (!parsed || typeof parsed !== "object") return cloneDefault();
+  const defaultLeaders = cloneDefault().leaders;
+  const leaders = Array.isArray(parsed.leaders) && parsed.leaders.length
+    ? parsed.leaders.map((l, idx) => ({
+        id: l.id || defaultLeaders[idx]?.id || `l_${idx}`,
+        role: l.role || defaultLeaders[idx]?.role || "",
+        name: l.name || "Đang cập nhật",
+        phone: typeof l.phone === "string" ? l.phone : "",
+        email: typeof l.email === "string" ? l.email : "",
+        photo: l.photo || defaultLeaders[idx]?.photo || "images/hoi-truong-tdp7.jpg"
+      }))
+    : defaultLeaders;
+
+  return {
+    bannerLeftBg: typeof parsed.bannerLeftBg === "string" ? parsed.bannerLeftBg : DEFAULT_DATA.bannerLeftBg,
+    notices: Array.isArray(parsed.notices) ? parsed.notices : cloneDefault().notices,
+    gallery: Array.isArray(parsed.gallery) && parsed.gallery.length ? parsed.gallery : cloneDefault().gallery,
+    leaders,
+    connections: Array.isArray(parsed.connections) && parsed.connections.length
+      ? parsed.connections
+      : cloneDefault().connections
+  };
+}
+
+function loadLocalState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return cloneDefault();
-    const parsed = JSON.parse(raw);
-    const defaultLeaders = cloneDefault().leaders;
-    const leaders = Array.isArray(parsed.leaders) && parsed.leaders.length
-      ? parsed.leaders.map((l, idx) => ({
-          id: l.id || defaultLeaders[idx]?.id || `l_${idx}`,
-          role: l.role || defaultLeaders[idx]?.role || "",
-          name: l.name || "Đang cập nhật",
-          phone: typeof l.phone === "string" ? l.phone : "",
-          email: typeof l.email === "string" ? l.email : "",
-          photo: l.photo || defaultLeaders[idx]?.photo || "images/hoi-truong-tdp7.jpg"
-        }))
-      : defaultLeaders;
-
-    return {
-      bannerLeftBg: typeof parsed.bannerLeftBg === "string" ? parsed.bannerLeftBg : DEFAULT_DATA.bannerLeftBg,
-      notices: Array.isArray(parsed.notices) ? parsed.notices : cloneDefault().notices,
-      gallery: Array.isArray(parsed.gallery) && parsed.gallery.length ? parsed.gallery : cloneDefault().gallery,
-      leaders,
-      connections: Array.isArray(parsed.connections) && parsed.connections.length
-        ? parsed.connections
-        : cloneDefault().connections
-    };
+    return normalizeData(JSON.parse(raw));
   } catch {
     return cloneDefault();
+  }
+}
+
+async function syncPublishedJson() {
+  try {
+    const res = await fetch(`tdp7-data.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return;
+    const remoteData = await res.json();
+    state = normalizeData(remoteData);
+    renderAll();
+  } catch {
+    // Không có tdp7-data.json trên repo thì giữ dữ liệu mặc định/local
   }
 }
 
@@ -262,6 +279,32 @@ function renderConnections() {
     .join("");
 }
 
+async function initVisitorCounter() {
+  const el = document.getElementById("visitorCounter");
+  if (!el) return;
+
+  const namespace = encodeURIComponent((location.hostname || "tdp7-dien-hong") + "-tdp7");
+  const key = encodeURIComponent((location.pathname || "/").replace(/[^a-zA-Z0-9_-]/g, "_") || "home");
+
+  try {
+    const res = await fetch(`https://api.counterapi.dev/v1/${namespace}/${key}/up`, { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      const count = Number(data?.count ?? data?.value);
+      if (Number.isFinite(count) && count > 0) {
+        el.textContent = `Số lượt truy cập: ${count.toLocaleString("vi-VN")}`;
+        return;
+      }
+    }
+  } catch {
+    // Fallback cục bộ nếu mạng chặn dịch vụ đếm ngoài
+  }
+
+  const currentLocal = (Number(localStorage.getItem(VISITOR_STORAGE_KEY)) || 0) + 1;
+  localStorage.setItem(VISITOR_STORAGE_KEY, String(currentLocal));
+  el.textContent = `Số lượt truy cập (máy này): ${currentLocal.toLocaleString("vi-VN")}`;
+}
+
 function renderAdminNotices() {
   const box = document.getElementById("adminNoticesList");
   const sorted = [...state.notices].sort((a, b) => (a.order || 99) - (b.order || 99));
@@ -311,7 +354,7 @@ function renderAdminLeaders() {
       <div class="admin-row" style="flex-direction:column;align-items:stretch;">
         <div class="form-grid">
           <label>
-            Chức danh (đã bỏ "Tổ dân phố 7")
+            Chức danh
             <input type="text" id="leaderRole_${idx}" value="${escapeHtml(l.role)}" />
           </label>
           <label>
@@ -456,7 +499,7 @@ function bindEvents() {
     if (pass === ADMIN_PASS) {
       openAdminPanel();
     } else {
-      document.getElementById("loginError").textContent = "Sai mật khẩu quản trị (mặc định: tdp7@2026).";
+      document.getElementById("loginError").textContent = "Sai mật khẩu quản trị.";
     }
   };
 
@@ -609,3 +652,5 @@ function renderAll() {
 
 bindEvents();
 renderAll();
+syncPublishedJson();
+initVisitorCounter();

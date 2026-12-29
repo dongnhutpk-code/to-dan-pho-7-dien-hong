@@ -1,6 +1,5 @@
-# Cổng thông tin Tổ dân phố 7 - Phường Diên Hồng, Tỉnh Gia Lai
+# Cổng thông tin Tổ dân phố 7 - v2.4
 
-Website tĩnh chạy trên GitHub Pages (Bản v2.3).
-
-## Mật khẩu Quản trị mặc định
-- `tdp7@2026`
+- Ẩn mật khẩu mặc định ở màn hình đăng nhập.
+- Hỗ trợ đọc `tdp7-data.json` trên repo (xuất từ Quản trị -> Xuất JSON).
+- Bổ sung bộ đếm lượt truy cập ở cuối trang.

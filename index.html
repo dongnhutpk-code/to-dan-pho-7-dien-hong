@@ -12,7 +12,7 @@
       <div class="banner-left" id="bannerLeft">
         <span class="banner-top-left">UBND PHƯỜNG DIÊN HỒNG, TỈNH GIA LAI</span>
         <h1 class="banner-title">CỔNG THÔNG TIN TỔ DÂN PHỐ 7</h1>
-        <p class="banner-slogan">Đoàn kết • Dân chủ • Kỷ cương • Đỏi mới • Phát triển • Nghĩa tình</p>
+        <p class="banner-slogan">Đoàn kết • Kỷ cương • Nghĩa tình</p>
       </div>
       <div class="banner-right">
         <img
@@ -47,7 +47,7 @@
 
         <section id="sec-hinh-anh" class="card">
           <h2>Hình ảnh hoạt động</h2>
-          <p class="muted">Các hoạt động tiêu biểu của Tổ dân phố 7 (mặc định nhận 5 ảnh <code>hoat-dong-01.jpg</code> đến <code>hoat-dong-05.jpg</code>). Bấm vào ảnh để xem lớn.</p>
+          <p class="muted">Các hoạt động tiêu biểu của Tổ dân phố 7 (mặc định nhận 5 ảnh <code>hoat-dong-01.jpg</code> đến <code>hoat-dong-05.jpg</code>, có thể thêm nhiều ảnh). Bấm vào ảnh để xem lớn.</p>
           <div id="galleryGrid" class="gallery-grid"></div>
         </section>
 
@@ -94,6 +94,13 @@
     </div>
   </main>
 
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Cổng thông tin Tổ dân phố 7 • Phường Diên Hồng, Tỉnh Gia Lai</span>
+      <span id="visitorCounter" class="visitor-counter">Số lượt truy cập: Đang cập nhật...</span>
+    </div>
+  </footer>
+
   <!-- Xem ảnh lớn -->
   <div id="lightboxModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Xem ảnh lớn">
     <div class="lightbox-box">
@@ -112,7 +119,7 @@
       </div>
 
       <div id="adminLoginBox">
-        <p class="muted">Nhập mật khẩu quản trị cục bộ để chỉnh sửa nội dung (mặc định: <code>tdp7@2026</code>).</p>
+        <p class="muted">Nhập mật khẩu quản trị để chỉnh sửa nội dung.</p>
         <div class="row">
           <input type="password" id="adminPasswordInput" placeholder="Mật khẩu quản trị" autocomplete="current-password" />
           <button type="button" id="btnLoginAdmin" class="btn primary">Đăng nhập</button>
@@ -125,7 +132,7 @@
           <button type="button" class="tab-btn active" data-tab="tab-notices">Thông báo</button>
           <button type="button" class="tab-btn" data-tab="tab-gallery">Hình ảnh hoạt động</button>
           <button type="button" class="tab-btn" data-tab="tab-leaders">Lãnh đạo</button>
-          <button type="button" class="tab-btn" data-tab="tab-banner">Banner &amp; Kết nối</button>
+          <button type="button" class="tab-btn" data-tab="tab-banner">Banner &amp; Đồng bộ</button>
         </div>
 
         <div id="tab-notices" class="tab-panel active">
@@ -197,11 +204,11 @@
           <div class="actions mt-12">
             <button type="button" id="btnSaveBannerBg" class="btn primary">Lưu ảnh nền khung trái</button>
             <button type="button" id="btnClearBannerBg" class="btn">Xóa nền (dùng xanh trơn)</button>
-            <button type="button" id="btnExportJson" class="btn">Xuất JSON</button>
+            <button type="button" id="btnExportJson" class="btn">Xuất JSON (để đẩy lên GitHub)</button>
             <button type="button" id="btnResetDefault" class="btn danger">Khôi phục mặc định</button>
           </div>
           <p class="muted mt-12">
-            Ghi chú: Ảnh chọn từ máy sẽ tự nén nhẹ để lưu trong <code>localStorage</code>. Nếu gặp lỗi bộ nhớ đầy trên ảnh quá lớn, hãy tải file ảnh vào thư mục <code>images/</code> trên GitHub rồi nhập đường dẫn.
+            Mẹo đồng bộ mọi máy qua Zalo: bấm <strong>Xuất JSON</strong> để tải <code>tdp7-data.json</code>, đưa file này lên gốc repo GitHub Pages (cùng <code>index.html</code>) để mọi máy tự đọc dữ liệu mới nhất.
           </p>
         </div>
       </div>
