@@ -217,9 +217,15 @@ function renderNotices() {
     .join("");
 }
 
+function getOrderedGallery() {
+  // Đưa ảnh thêm mới/đưa sau lên đầu trang mà không làm thay đổi cấu trúc mảng gốc trong state
+  return [...state.gallery].reverse();
+}
+
 function renderGallery() {
   const box = document.getElementById("galleryGrid");
-  box.innerHTML = state.gallery
+  const ordered = getOrderedGallery();
+  box.innerHTML = ordered
     .map(
       (g, idx) => `
       <figure class="gallery-card" onclick="openLightbox(${idx})">
@@ -236,7 +242,8 @@ function renderGallery() {
 }
 
 window.openLightbox = function (idx) {
-  const g = state.gallery[idx];
+  const ordered = getOrderedGallery();
+  const g = ordered[idx];
   if (!g) return;
   document.getElementById("lightboxImg").src = g.src;
   document.getElementById("lightboxCaption").textContent = g.caption || "Ảnh hoạt động";
@@ -328,7 +335,7 @@ function renderAdminNotices() {
 
 function renderAdminGallery() {
   const box = document.getElementById("adminGalleryList");
-  box.innerHTML = state.gallery
+  box.innerHTML = getOrderedGallery()
     .map(
       (g) => `
       <div class="admin-row">
