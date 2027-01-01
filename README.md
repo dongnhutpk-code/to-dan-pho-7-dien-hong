@@ -1,4 +1,5 @@
-# Cổng thông tin Tổ dân phố 7 - v2.5
+# Cổng thông tin Tổ dân phố 7 - v2.5.1
 
-- Hình ảnh hoạt động đưa sau tự hiển thị lên trên đầu trang (đảo thứ tự khi hiển thị, giữ nguyên cấu trúc dữ liệu gốc).
-- Đã rút gọn dòng mô tả trong mục Hình ảnh hoạt động.
+- Sửa lỗi sau khi xóa ảnh cũ rồi thêm ảnh mới không cập nhật đồng bộ/bị lệch form sửa.
+- Thêm mốc `updatedAt` để `tdp7-data.json` trên GitHub Pages ghi đè sạch dữ liệu cũ trong `localStorage` khi đã xuất bản.
+- Giữ nguyên tính năng đảo chiều hiển thị (ảnh đưa sau lên đầu trang).

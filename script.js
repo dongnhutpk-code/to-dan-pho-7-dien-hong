@@ -3,6 +3,7 @@ const VISITOR_STORAGE_KEY = "tdp7_dien_hong_visits_local";
 const ADMIN_PASS = "tdp7@2026"; // Đổi mật khẩu trước khi xuất bản
 
 const DEFAULT_DATA = {
+  updatedAt: 0,
   bannerLeftBg: "images/nen_chim_tdp7.jpg",
   notices: [
     {
@@ -111,6 +112,7 @@ function normalizeData(parsed) {
     : defaultLeaders;
 
   return {
+    updatedAt: Number(parsed.updatedAt) || 0,
     bannerLeftBg: typeof parsed.bannerLeftBg === "string" ? parsed.bannerLeftBg : DEFAULT_DATA.bannerLeftBg,
     notices: Array.isArray(parsed.notices) ? parsed.notices : cloneDefault().notices,
     gallery: Array.isArray(parsed.gallery) && parsed.gallery.length ? parsed.gallery : cloneDefault().gallery,
@@ -135,9 +137,22 @@ async function syncPublishedJson() {
   try {
     const res = await fetch(`tdp7-data.json?t=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) return;
-    const remoteData = await res.json();
-    state = normalizeData(remoteData);
-    renderAll();
+    const remoteData = normalizeData(await res.json());
+    const localUpdated = Number(state.updatedAt) || 0;
+    const remoteUpdated = Number(remoteData.updatedAt) || 0;
+    // Nếu bản trên GitHub (tdp7-data.json) mới hơn hoặc ngang bằng bản lưu tạm trên máy thì đồng bộ theo GitHub
+    if (remoteUpdated >= localUpdated || localUpdated === 0) {
+      state = remoteData;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+      renderAll();
+      if (isAdmin) {
+        renderAdminNotices();
+        renderAdminGallery();
+        renderAdminLeaders();
+      }
+    }
   } catch {
     // Không có tdp7-data.json trên repo thì giữ dữ liệu mặc định/local
   }
@@ -145,6 +160,7 @@ async function syncPublishedJson() {
 
 function saveState() {
   try {
+    state.updatedAt = Date.now();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     return true;
   } catch {
@@ -414,6 +430,11 @@ window.editGallery = function (id) {
 
 window.deleteGallery = function (id) {
   state.gallery = state.gallery.filter((item) => item.id !== id);
+  if (document.getElementById("galleryId").value === id) {
+    document.getElementById("galleryForm").reset();
+    document.getElementById("galleryId").value = "";
+    pendingGalleryDataUrl = "";
+  }
   saveState();
   renderGallery();
   renderAdminGallery();
