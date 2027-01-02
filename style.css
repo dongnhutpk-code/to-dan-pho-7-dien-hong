@@ -555,3 +555,11 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+.notice-body .notice-para {
+  margin: 0 0 10px;
+}
+
+.notice-body .notice-para:last-child {
+  margin-bottom: 0;
+}

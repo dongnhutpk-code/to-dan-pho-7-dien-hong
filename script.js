@@ -217,6 +217,19 @@ function renderBannerPreview() {
   box.style.backgroundImage = buildBannerBgCss(src);
 }
 
+function formatNoticeBody(str = "") {
+  const lines = String(str)
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  if (!lines.length) return "";
+  return lines
+    .map((line) => `<p class="notice-para">${escapeHtml(line)}</p>`)
+    .join("");
+}
+
 function renderNotices() {
   const box = document.getElementById("noticesList");
   const sorted = [...state.notices].sort((a, b) => (a.order || 99) - (b.order || 99));
@@ -226,7 +239,7 @@ function renderNotices() {
       <article class="notice-item">
         <h3>${escapeHtml(n.title)}</h3>
         <div class="notice-meta">Mục #${n.order || ""}${n.date ? ` • ${escapeHtml(n.date)}` : ""}</div>
-        <div>${escapeHtml(n.body || "")}</div>
+        <div class="notice-body">${formatNoticeBody(n.body || "")}</div>
       </article>
     `
     )
